@@ -1,0 +1,37 @@
+// توثيق: اسم المخزن - تغيير الرقم يجبر الهاتف على تحديث الملفات
+const CACHE_NAME = 'ammar-survey-v5';
+
+// قائمة الملفات المطلوب تشغيلها أوفلاين (يجب أن تكون كلها في نفس المجلد)
+const ASSETS = [
+  './',
+  './index.html',
+  './p1_survey.html',
+  './p2_stakeout.html',
+  './p3_db_manager.html',
+  './p4_smart_search.html',
+  './p4_session_manager.html',
+  './manifest.json',
+  './xlsx.full.min.js'
+];
+
+// 1. مرحلة التثبيت: سحب الملفات من حزمة الـ APK وتخزينها فوراً
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      console.log('برمجياً: تم تخزين الملفات محلياً ✅');
+      return cache.addAll(ASSETS);
+    })
+  );
+  // تفعيل الـ Service Worker الجديد فوراً دون انتظار إغلاق التطبيق
+  self.skipWaiting();
+});
+
+// 2. مرحلة الجلب (Fetch): الاستجابة من الذاكرة المحلية فقط
+self.addEventListener('fetch', (event) => {
+  event.respondWith(
+    caches.match(event.request).then((response) => {
+      // إذا وجد الملف في الذاكرة (Cache) أرجعه فوراً، وإلا اطلبه (لحالات نادرة)
+      return response || fetch(event.request);
+    })
+  );
+});
